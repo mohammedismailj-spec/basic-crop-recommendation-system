@@ -17,6 +17,3 @@ It can also be installed as an app (PWA) using "Add to Home screen" in Chrome.
 - Ruchita H S — Lateral Entry
 - Mohammed Ismail J — 1HM25IS014
 - Eranna T — 1HM25IS007
-
-## Project Type
-Community Project — Final Exam Project

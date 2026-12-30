@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2e7d32">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Basic Crop Recommendation System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#e8f5e9,#f1f8e9);color:#1b2a1b}
+header{background:#2e7d32;color:#fff;text-align:center;padding:28px 16px}
+header h1{margin:0;font-size:30px}header p{margin:8px 0 0;opacity:.92}
+main{max-width:980px;margin:24px auto;padding:0 16px 40px}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.10);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{font-weight:bold;display:block;margin-bottom:7px}
+select{width:100%;padding:12px;border:1.5px solid #a5c4a7;border-radius:10px;font-size:16px;background:#fbfefb}
+button{background:#2e7d32;color:#fff;border:0;padding:14px 28px;font-size:17px;font-weight:bold;border-radius:10px;cursor:pointer;margin-top:20px}
+button:hover{background:#1b5e20}.sample{background:#fff;color:#2e7d32;border:1.5px solid #2e7d32;padding:9px 14px;font-size:14px;margin:14px 8px 0 0}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.crop{border:2px solid #c8e6c9;border-radius:14px;padding:18px;background:#f7fbf7}
+.crop h3{margin:0 0 6px;color:#1b5e20;font-size:23px}.score{font-size:28px;font-weight:bold;color:#2e7d32}
+.bar{height:10px;background:#e0e0e0;border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#43a047}
+.tag{display:inline-block;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:20px;padding:3px 10px;margin:3px 3px 3px 0;font-size:13px}
+.note{font-size:14px;color:#555}.rank{float:right;background:#2e7d32;color:#fff;border-radius:50%;width:32px;height:32px;text-align:center;line-height:32px;font-weight:bold}
+footer{text-align:center;color:#666;font-size:13px;padding:10px}
+</style></head><body>
+<header><h1>🌾 Basic Crop Recommendation System</h1>
+<p>Recommends suitable crops based on soil type, season, rainfall and water availability</p></header>
+<main>
+<div class="card"><h2>Enter Farm Details</h2>
+<div class="grid">
+<div><label>Soil Type</label><select id="soil">
+<option value="red">Red Soil</option><option value="black">Black Soil</option><option value="alluvial">Alluvial Soil</option>
+<option value="sandy">Sandy Soil</option><option value="clayey">Clayey Soil</option><option value="laterite">Laterite Soil</option></select></div>
+<div><label>Season</label><select id="season">
+<option value="kharif">Kharif (June–October)</option><option value="rabi">Rabi (November–April)</option><option value="summer">Summer (March–June)</option></select></div>
+<div><label>Rainfall</label><select id="rainfall">
+<option value="low">Low (below 600 mm)</option><option value="medium" selected>Medium (600–1000 mm)</option><option value="high">High (above 1000 mm)</option></select></div>
+<div><label>Water Availability</label><select id="water">
+<option value="rainfed">Rainfed (No Irrigation)</option><option value="limited" selected>Limited Irrigation</option><option value="assured">Assured Irrigation</option></select></div>
+</div>
+<button onclick="recommend()">Recommend Crops</button><br>
+<button class="sample" onclick="sample('red','kharif','medium','limited')">Sample: Red Soil, Kharif</button>
+<button class="sample" onclick="sample('black','rabi','low','rainfed')">Sample: Black Soil, Rabi, Dry</button>
+<button class="sample" onclick="sample('clayey','kharif','high','assured')">Sample: Clayey, High Rain</button>
+</div>
+<div class="card"><h2>Recommended Crops</h2><div id="out" class="results"></div>
+<p class="note">Note: This is a basic advisory prototype. Final crop selection should also consider local weather forecast, soil test report, market price and expert advice from KVK / agriculture department.</p></div>
+</main>
+<footer>Community Project Prototype • Ramya R V • Ruchita H S • Mohammed Ismail J • Eranna T</footer>
+<script>
+const crops=[
+{name:"Ragi (Finger Millet)",soils:["red","sandy","laterite"],seasons:["kharif","summer"],rain:["low","medium"],water:["rainfed","limited"],info:"Drought-tolerant millet, good for dry areas and low rainfall."},
+{name:"Groundnut",soils:["red","sandy"],seasons:["kharif","summer"],rain:["low","medium"],water:["rainfed","limited"],info:"Oilseed crop suitable for light soils with good drainage."},
+{name:"Maize",soils:["red","alluvial","black"],seasons:["kharif","rabi"],rain:["medium","high"],water:["limited","assured"],info:"Needs moderate water and fertile soil, good yield potential."},
+{name:"Paddy (Rice)",soils:["clayey","alluvial"],seasons:["kharif","summer"],rain:["high"],water:["assured"],info:"Water-intensive crop, needs standing water and assured irrigation."},
+{name:"Cotton",soils:["black"],seasons:["kharif"],rain:["medium"],water:["rainfed","limited"],info:"Best in black cotton soil with moderate rainfall."},
+{name:"Jowar (Sorghum)",soils:["black","red"],seasons:["kharif","rabi"],rain:["low","medium"],water:["rainfed","limited"],info:"Hardy dryland crop, tolerates low rainfall."},
+{name:"Tur Dal (Pigeon Pea)",soils:["red","black"],seasons:["kharif"],rain:["low","medium"],water:["rainfed","limited"],info:"Pulse crop, improves soil nitrogen, low water need."},
+{name:"Wheat",soils:["alluvial","black","clayey"],seasons:["rabi"],rain:["low","medium"],water:["limited","assured"],info:"Winter season crop needing cool climate and irrigation."},
+{name:"Chickpea (Bengal Gram)",soils:["black","red"],seasons:["rabi"],rain:["low"],water:["rainfed","limited"],info:"Pulse crop for dry rabi season with residual soil moisture."},
+{name:"Sunflower",soils:["red","black","alluvial"],seasons:["kharif","rabi","summer"],rain:["low","medium"],water:["limited","assured"],info:"Oilseed crop adaptable to many soils and seasons."},
+{name:"Sugarcane",soils:["alluvial","clayey","black"],seasons:["kharif","summer"],rain:["high","medium"],water:["assured"],info:"Long-duration, high water requirement crop."},
+{name:"Banana",soils:["alluvial","red","clayey"],seasons:["kharif","summer","rabi"],rain:["medium","high"],water:["assured","limited"],info:"Fruit crop needing regular irrigation and fertile soil."},
+{name:"Tomato",soils:["red","alluvial","sandy"],seasons:["rabi","summer","kharif"],rain:["medium","low"],water:["limited","assured"],info:"Vegetable crop with good market value, needs drainage."},
+{name:"Onion",soils:["red","sandy","alluvial"],seasons:["rabi","kharif"],rain:["low","medium"],water:["limited","assured"],info:"Needs light soil and controlled irrigation."},
+{name:"Soybean",soils:["black","red"],seasons:["kharif"],rain:["medium","high"],water:["rainfed","limited"],info:"Oilseed and pulse, good for black soil in kharif."},
+{name:"Bajra (Pearl Millet)",soils:["sandy","red"],seasons:["kharif","summer"],rain:["low"],water:["rainfed"],info:"Very drought-tolerant millet for sandy dry soils."},
+{name:"Coconut",soils:["sandy","alluvial","laterite"],seasons:["kharif","rabi","summer"],rain:["high","medium"],water:["assured","limited"],info:"Perennial plantation crop for coastal and irrigated areas."},
+{name:"Areca Nut",soils:["laterite","red","alluvial"],seasons:["kharif","rabi","summer"],rain:["high"],water:["assured"],info:"Plantation crop needing high rainfall and irrigation."}
+];
+const labels={red:"Red Soil",black:"Black Soil",alluvial:"Alluvial Soil",sandy:"Sandy Soil",clayey:"Clayey Soil",laterite:"Laterite Soil",
+kharif:"Kharif",rabi:"Rabi",summer:"Summer",low:"Low Rainfall",medium:"Medium Rainfall",high:"High Rainfall",
+rainfed:"Rainfed",limited:"Limited Irrigation",assured:"Assured Irrigation"};
+function recommend(){
+ const soil=document.getElementById('soil').value, season=document.getElementById('season').value,
+ rain=document.getElementById('rainfall').value, water=document.getElementById('water').value;
+ let scored=crops.map(c=>{
+   let score=0,reasons=[];
+   if(c.soils.includes(soil)){score+=30;reasons.push("Suitable for "+labels[soil]);}
+   if(c.seasons.includes(season)){score+=25;reasons.push("Good for "+labels[season]+" season");}
+   if(c.rain.includes(rain)){score+=20;reasons.push("Matches "+labels[rain].toLowerCase());}
+   if(c.water.includes(water)){score+=25;reasons.push("Works with "+labels[water].toLowerCase());}
+   return {...c,score,reasons};
+ }).sort((a,b)=>b.score-a.score).slice(0,3);
+ document.getElementById('out').innerHTML=scored.map((c,i)=>`
+  <div class="crop"><span class="rank">${i+1}</span><h3>${c.name}</h3>
+  <div class="score">${c.score}% Suitable</div><div class="bar"><i style="width:${c.score}%"></i></div>
+  <p>${c.info}</p>${c.reasons.map(r=>`<span class="tag">✓ ${r}</span>`).join('')}</div>`).join('');
+}
+function sample(s,se,r,w){
+ document.getElementById('soil').value=s;document.getElementById('season').value=se;
+ document.getElementById('rainfall').value=r;document.getElementById('water').value=w;recommend();
+}
+recommend();
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script></body></html>
